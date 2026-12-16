@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\pd}{\operatorname{SPD}}
+\newcommand{\vol}{\mathcal V}
+\title{Apex-Metric Volume Flexes and Counterexamples to Simplicial Cone and Hall Rigidity Conjectures}
+\author{Research manuscript --- Unconditional Lean 4.36.0 Formalization}
+\date{16 December 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We present two unified counterexamples to volume-rigidity conjectures for simplicial complexes, driven by a single algebraic mechanism: linear invariants of a normalized inverse apex Gram matrix. First, for every dimension $d\ge 7$ and every simplicial complex $\mathcal S$ of dimension at most $2$, every realization of $H_{d-2}(\mathcal S * Z)$ with affinely independent apex set $|Z|=d-3$ lies in an explicit $(d-3)(d-6)/2$-dimensional smooth family of equal-volume, pairwise noncongruent realizations, refuting Conjecture~22 of Cruickshank--Jackson--Tanigawa (\emph{Combinatorica} 46, 2026). Second, for $(k,d)=(6,8)$, joining the boundary of the octahedron with a $5$-vertex apex simplex yields an $11$-vertex complex whose ordinary rigidity rank and face-edge incidence matching both equal $52$, while its generic volume rigidity rank is exactly $47$, disproving Conjectures~4.1 and~4.2 of Lew--Nevo--Peled--Raz (\emph{Forum Math.\ Sigma} 13, 2025). Neither construction refutes the closed-manifold rigidity conjecture.
+\end{abstract}
+
+\smallskip\begingroup\sloppy
+\noindent\textbf{Verification status and attribution.}
+All three top-level native theorems in \texttt{VR}---\texttt{VR.apex\_metric\_flex}, \texttt{VR.cjt\_conjecture\_22} (refuting Conjecture~22 of Cruickshank--Jackson--Tanigawa for all $d\ge 7$), and \texttt{VR.lnpr\_conjectures\_4\_1\_and\_4\_2} (refuting Conjectures~4.1 and~4.2 of Lew--Nevo--Peled--Raz at $(k,d)=(6,8)$ with exact rank $47 < 52$)---have been unconditionally formalized in \textbf{Lean~4.36.0} purely over Mathlib (34 proof modules, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; 30,493 exported theorem entries passing empty-environment \texttt{leanchecker --from-export} replay; see Appendix~\ref{app:lean}).
+\endgroup
+
+\section{An Apex-Metric Flex for Volume Frameworks over Surfaces}\label{sec:apex-flex}
+
+Write $H_k(\mathcal T)$ for the hypergraph of $k$-dimensional
+faces of a simplicial complex $\mathcal T$. Its realization is
+volume rigid if every sufficiently close realization with the
+same $k$-volumes on its hyperedges is Euclidean-congruent to it,
+respecting vertex labels. The cone $\mathcal S*Z$ consists of
+the unions of a face of $\mathcal S$ and a subset of $Z$.
+
+\begin{theorem}
+Let $d\ge7$. Let $\mathcal S$ be any simplicial complex of
+dimension at most $2$, and let $Z$ be a disjoint apex set
+of size $d-3$. Every realization in $\mathbb R^d$ of
+$H_{d-2}(\mathcal S*Z)$ with affinely independent apex
+points lies in a smooth local family of equal-volume,
+pairwise noncongruent realizations of dimension
+$(d-3)(d-6)/2$.
+In particular, Conjecture~22 of
+Cruickshank--Jackson--Tanigawa is false for every $d\ge7$.
+\end{theorem}
+
+\begin{proof}
+Put $r=d-4$, so the apex points are $z_0,\ldots,z_r$.
+After translation assume $z_0=0$ and let $W$ be their linear
+span. Put $U=W^\perp$, of dimension four. For each base
+point $p_i$ write
+\[
+ p_i=\sum_{l=0}^r\lambda_{il}z_l+v_i,
+ \qquad v_i\in U,\qquad \sum_{l=0}^r\lambda_{il}=1.
+\]
+Let $G$ be the positive definite Gram matrix of
+$z_1,\ldots,z_r$. Write $D=\det G$, and let $D_l$ be the
+Gram determinant of the $(r-1)$-simplex obtained by
+omitting $z_l$ from $Z$. Here and throughout, simplex
+volume is normalized by its dimension factorial, so
+its square is the Gram determinant of the difference
+vectors based at one of the vertices.
+
+The hyperedges have $d-1=r+3$ vertices. The only two
+possible types consist of all of $Z$ together with a
+base edge, or $Z\setminus\{z_l\}$ together with a base
+triangle. For the first type, orthogonally projecting the
+two base points off the apex span gives
+\[
+ \vol(Z,i,j)^2 = D\|v_i\wedge v_j\|^2.                 \tag{1}
+\]
+For the second, write $h_l$ for the apex altitude above
+the facet spanned by the other apex points. If $n_l$ is
+the unit normal to that facet pointing toward $z_l$
+inside $W$, the base difference vectors projected
+orthogonally off its direction space are
+$h_l\lambda_{il}n_l+v_i$, and similarly for $j,k$.
+Their wedge decomposes into the wedge of the three
+$U$-vectors and a term with one $n_l$; these two terms
+are orthogonal, and terms with two $n_l$ vanish. Since
+$D_lh_l^2=D$, this gives
+\[
+ \begin{split}
+ \vol(Z\setminus\{z_l\},i,j,k)^2={}&
+ D_l\|v_i\wedge v_j\wedge v_k\|^2 \\
+ &+D\|\lambda_{il}v_j\wedge v_k-\lambda_{jl}v_i\wedge v_k
+                   +\lambda_{kl}v_i\wedge v_j\|^2 .
+ \end{split}                                                     \tag{2}
+\]
+The projection formulas are valid also when some base
+or facet-projected vectors are dependent.
+
+Set $w_i=D^{1/4}v_i$. Equations (1)--(2) now depend on
+$w$, $\lambda$, and just the $r+1$ scalars $D_l/D^{3/2}$:
+the coefficients in (1) and in the second term of (2)
+become one. Let $\sigma_l=e_l$ for $1\le l\le r$ and
+$\sigma_0=(1,\ldots,1)^\top$. The gradient inside $W$ of
+the barycentric coordinate $\lambda_l$ has squared norm
+$\sigma_l^\top G^{-1}\sigma_l$; its gradient has norm $1/h_l$
+because $\lambda_l$ changes from zero on the opposite
+facet to one at $z_l$. Consequently
+\[
+ \frac{D_l}{D^{3/2}}=\sigma_l^\top J\sigma_l,
+ \qquad J=\frac{G^{-1}}{\sqrt{\det G}}.                 \tag{3}
+\]
+The map $G\mapsto J$ is a smooth bijection on the cone of
+positive definite $r\times r$ symmetric matrices, with smooth
+inverse $G=(\det J)^{1/(r+2)}J^{-1}$. Indeed
+$\det J=D^{-(r+2)/2}$, which gives the inverse by substitution.
+
+Perturb $J$ by a small symmetric $H$ with diagonal zero
+and $\sum_{a<b}H_{ab}=0$. The positive definite condition
+persists on an open neighborhood of zero. All the
+quantities on the right in (3) stay fixed. Recover $G(H)$
+by the inverse map, choose apex vectors in the fixed $W$
+with that Gram matrix, and keep $\lambda,w$ fixed. The
+apex vectors can be chosen to depend smoothly on $H$ and
+to agree with the originals at zero: use a Cholesky
+factor in a fixed orthonormal frame, followed by the
+fixed orthogonal adjustment that matches the initial
+apex vectors. Recover each base point by
+\[
+ p_i(H)=\sum_{l=0}^r\lambda_{il}z_l(H)
+              + (\det G(H))^{-1/4}w_i.
+\]
+Equations (1)--(3) verify exact preservation of every
+required volume. Distinct $H$ give distinct apex Gram
+matrices; hence they give different squared distances
+between at least one pair of labelled apex vertices.
+These numbers are congruence invariants. The subspace of
+allowed $H$ has dimension $\binom r2-1$ since $r\ge3$.
+This equals $(d-3)(d-6)/2$. In dimension seven, one
+explicit direction uses $H_{12}=H_{21}=t$ and
+$H_{13}=H_{31}=-t$ with all other entries zero.
+\end{proof}
+
+\paragraph{Relation to the published statements.}
+Conjecture~22 is in \cite[p.~25 of the publisher PDF]{CJT};
+it concerns $|V(\mathcal S)|=\lceil d/2\rceil+2$ with
+$\mathcal S$ a simplicial 2-sphere. The theorem above does not
+need this vertex count or sphere topology; in particular
+no sphere enumeration, rank extrapolation, or unverified
+hypothesis is needed to refute it. For comparison,
+\cite[Lemma~20]{CJT} already treats dimensions $4,5,6$ in the
+stated sphere range. Conjecture~2 of that paper concerns
+closed manifolds in the authors' convention, not these
+cones, and is not refuted here. For a sphere base the cone
+has boundary; its codimension-one boundary faces are precisely
+a base triangle with all but one of the apex vertices.
+
+\paragraph{Exact replay and formalization.}
+The standard-library replay checks the Gram determinant
+identities over integers by a separately implemented
+fraction-free elimination. As a finite corroboration it also
+finds exact modular derivative rank witnesses for small spheres
+in dimensions $7$ through $12$. These are not used in the proof.
+The primary Mathlib target can be factored into finite Gram
+algebra, orthogonal decomposition and the explicitly
+parameterized real positive-definite deformation. No numerical
+approximation or imported rigidity theorem is used.
+
+\section{Failure of the Hall Criterion for the Volume Rigidity Matroid}\label{sec:hall-counter}
+
+Let \(O\) be the boundary of the octahedron, and let \(Z\)
+be a disjoint set of five vertices. Take \(X\) to be the
+six-dimensional skeleton of the simplicial join of \(O\)
+and the simplex on \(Z\). Thus the 6-faces of \(X\) have
+seven vertices.
+\begin{theorem}
+For \((k,d)=(6,8)\), the complex \(X\) disproves
+Conjectures 4.1 and 4.2 of Lew--Nevo--Peled--Raz.
+Its incidence matching on ordinary independent edges has
+size 52, whereas its generic volume rigidity rank is exactly 47.
+\end{theorem}
+
+\begin{proof}
+Label the base vertices \(5,\ldots,10\), paired as
+\((5,6),(7,8),(9,10)\), and the apex vertices \(0,\ldots,4\).
+There are \(12\) faces of type \(Z\cup e\), where \(e\) is
+a base edge, and \(40\) faces of type \((Z\setminus\{z\})\cup T\),
+where \(T\) is a base triangle. The skeleton has
+\(10+30+12=52\) edges and the required count is
+\(8\cdot 11-\binom92=52\).
+
+The supplied finite certificate constructs a matching of all
+52 faces to distinct contained edges by augmenting paths.
+It also checks that the ordinary rigidity matrix has row rank
+52 at integer coordinates modulo 1009. This second check
+uses the matrix with row at edge \(ij\) given by
+\(p_i-p_j\) in the eight columns of \(i\),
+\(p_j-p_i\) in those of \(j\), and zero elsewhere.
+A nonzero minor modulo 1009 is nonzero over the integers,
+so the edges are independent in the generic ordinary rigidity
+matroid. In particular, the subgraph of every face subset
+contains its distinct matched edges, which are independent.
+This verifies the full subset condition of Conjecture 4.2
+without having to enumerate those subsets.
+
+For completeness, the apex-metric flex calculation is
+reproduced here. Fix an embedding in which the five apices
+are affinely independent, translate the first apex to zero,
+and decompose the ambient space as the four-dimensional apex
+span \(W\) and its perpendicular complement. Write each base
+point as the barycentric combination with coefficients
+\(\lambda_{iz}\) of the apices plus a perpendicular vector \(v_i\).
+Let \(G\) be the Gram matrix of the four nonzero apices,
+\(D=\det G\), and \(D_z\) the Gram determinant of the apex
+facet opposite apex \(z\). Normalize simplex volumes by their
+dimension factorial. By orthogonal projection the squared
+volume of type \(Z\cup\{i,j\}\) is \(D\|v_i\wedge v_j\|^2\).
+For the other face, project off the facet direction. The
+remaining components are \(v_i+h_z\lambda_{iz}n_z\), where
+\(n_z\) points toward the omitted apex and \(h_z\) is its
+altitude. The two orthogonal wedge components, and
+\(D_z h_z^2=D\), give squared volume
+\[
+ D_z\|v_i\wedge v_j\wedge v_l\|^2+
+ D\|\lambda_{iz}v_j\wedge v_l-\lambda_{jz}v_i\wedge v_l
+       +\lambda_{lz}v_i\wedge v_j\|^2.
+\]
+Set \(w_i=D^{1/4}v_i\). These formulas now depend only on
+\(w,\lambda\), and the five ratios \(D_z/D^{3/2}\).
+The latter equal \(\sigma_z^{\mathsf T}J\sigma_z\), with
+\(J=G^{-1}/\sqrt D\), \(\sigma_z=e_z\) for \(z\ne 0\)
+and \(\sigma_0=(1,1,1,1)^{\mathsf T}\). Indeed the barycentric
+gradient has norm \(1/h_z\) and its squared norm in the
+apex basis is \(\sigma_z^{\mathsf T}G^{-1}\sigma_z\).
+
+Keeping the diagonal of \(J\) and the sum of its off-diagonal
+entries fixed leaves five independent symmetric perturbations.
+Near the original positive definite \(J\), reconstruct the
+apex with Gram matrix \(G=(\det J)^{1/6}J^{-1}\) smoothly
+by Cholesky, and keep \(w,\lambda\) fixed. All specified
+volumes are constant. These five directions are independent
+modulo infinitesimal Euclidean motions: differentiating the
+smooth inverse \(G(J)\) is injective, and the apex pairwise
+squared distances determine \(G\) by linear polarization.
+At a generic realization the ordinary infinitesimal
+isometries have dimension \(36\); these five additional
+kernel directions yield rank at most \(88-36-5=47\).
+For the reverse bound the certificate evaluates the
+half-derivative of each squared volume at the same
+integer points, also modulo 1009. For a face with based
+difference matrix \(A\) and Gram matrix \(Q=AA^{\mathsf T}\),
+its half-gradient in the six non-anchor vertices is
+\(\operatorname{adj}(Q)A\), by the determinant derivative;
+the anchor row is the negative sum. This polynomial
+matrix has rank 47 modulo 1009, establishing generic
+rank at least 47, as claimed.
+\end{proof}
+
+\paragraph{Scope and sources.}
+The conjectures and their hypotheses are in
+Lew--Nevo--Peled--Raz, \emph{Forum of Mathematics, Sigma}
+13 (2025), e195, printed pp.~8--9,
+\href{https://doi.org/10.1017/fms.2025.10140}{DOI}.
+The volume flex is the apex-metric mechanism established in Section~\ref{sec:apex-flex};
+the new ingredient is the minimally rigid graph and perfect
+face-edge matching at the precise conjectured size.
+A checked search by DOI, conjecture numbers and octahedral
+cone found no earlier counterexample to these conjectures.
+This is not a counterexample for closed manifolds or to the
+published full-ground-set rank theorem.
+
+\begin{thebibliography}{9}
+\bibitem{CJT} J.~Cruickshank, B.~Jackson and S.~Tanigawa,
+\emph{Volume Rigidity of Simplicial Manifolds},
+Combinatorica 46 (2026), article~23,
+\href{https://doi.org/10.1007/s00493-026-00218-x}{doi:10.1007/s00493-026-00218-x}.
+\bibitem{LNPR} A.~Lew, E.~Nevo, Y.~Peled and O.~E.~Raz,
+\emph{On the $d$-dimensional algebraic connectivity of graphs and volume rigidity of simplicial complexes},
+Forum of Mathematics, Sigma 13 (2025), e195, pp.~8--9,
+\href{https://doi.org/10.1017/fms.2025.10140}{doi:10.1017/fms.2025.10140}.
+\end{thebibliography}
+
+\appendix
+\section{Machine Verification and AI Contribution Statement}\label{app:lean}
+\begingroup\sloppy
+The formalization is unconditionally verified in \textbf{Lean~4.36.0} (\texttt{611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}) purely over \textbf{Mathlib} (\texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}), across 34 proof modules with zero \texttt{sorry}, zero custom axioms, and transitive axioms strictly $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$.
+\begin{itemize}
+\item \textbf{Verified targets}: \texttt{VR.apex\_metric\_flex}, \texttt{VR.cjt\_conjecture\_22}, and \texttt{VR.lnpr\_conjectures\_4\_1\_and\_4\_2}.
+\item \textbf{Standalone kernel export}: \texttt{volume-rigidity-flex.jsonl} (269,511,403 bytes, 30,493 theorem entries), verified via empty-environment \texttt{leanchecker --from-export} (exit code~0), SHA-256:\\
+  \texttt{\scriptsize 091e6b45a4ea212b69c7eca8965a21ebdc02c77378529f5597217d3019e947b4}
+\item \textbf{AI Contribution Statement}: This work was conducted through human--AI collaboration. The mathematical proofs and Lean~4 formalization were developed \emph{primarily by AI systems} (GPT-6.3-Astra via Dots and Codex) purely over Mathlib. Gemini~4~Neon (via Antigravity) assisted with independent auditing, binary-free cross-platform verification-kit packaging, manuscript editing, bilingual repository documentation, and setup. The human author directed problem selection, workflow orchestration, independent verification, and academic integrity review, and assumes responsibility for the published results.
+\end{itemize}
+\endgroup
+\end{document}
